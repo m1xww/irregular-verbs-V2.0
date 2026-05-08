@@ -1,0 +1,560 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>Irregular Verbs | Розовые карточки</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            user-select: none; /* приятный тактильный отклик, но текст можно выделить */
+        }
+
+        body {
+            min-height: 100vh;
+            background: linear-gradient(145deg, #FFE4EC 0%, #FFF0F5 40%, #FFD9E6 100%);
+            /* нежно-розовый с белым градиент */
+            font-family: 'Segoe UI', 'Poppins', 'Quicksand', system-ui, -apple-system, sans-serif;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        /* Основной контейнер - карточка-рамка с полупрозрачным розовым фоном */
+        .app-container {
+            width: 100%;
+            max-width: 660px;
+            background: rgba(255, 245, 250, 0.7);
+            backdrop-filter: blur(8px);
+            border-radius: 2.8rem;
+            padding: 1.6rem 1.4rem 2rem;
+            box-shadow: 0 30px 40px rgba(255, 105, 180, 0.2), 0 0 0 1px rgba(255, 255, 255, 0.7);
+            transition: all 0.2s;
+        }
+
+        h1 {
+            text-align: center;
+            font-size: 1.9rem;
+            font-weight: 700;
+            letter-spacing: -0.2px;
+            background: linear-gradient(125deg, #D53F8C, #FF80B5, #FFB3D1);
+            background-clip: text;
+            -webkit-background-clip: text;
+            color: transparent;
+            text-shadow: 0 2px 5px rgba(255, 192, 203, 0.3);
+            margin-bottom: 0.4rem;
+        }
+
+        .sub {
+            text-align: center;
+            font-size: 0.85rem;
+            font-weight: 500;
+            color: #C44569;
+            background: rgba(255, 240, 245, 0.8);
+            display: inline-block;
+            width: auto;
+            margin: 0 auto 1.2rem;
+            padding: 0.3rem 1.2rem;
+            border-radius: 40px;
+            backdrop-filter: blur(4px);
+            letter-spacing: 0.3px;
+            border: 1px solid #FFB7C5;
+        }
+
+        /* Карточка - белая с розовой тенью */
+        .card {
+            background: #FFFFFFF2;
+            border-radius: 2.2rem;
+            padding: 2rem 1.6rem;
+            margin: 0.8rem 0 1.5rem;
+            box-shadow: 0 20px 30px -12px rgba(219, 112, 147, 0.4), inset 0 1px 1px rgba(255,255,255,0.9);
+            cursor: pointer;
+            transition: transform 0.18s ease, box-shadow 0.2s;
+            text-align: center;
+            border: 1px solid #FFCFDF;
+        }
+
+        .card:active {
+            transform: scale(0.98);
+            box-shadow: 0 10px 20px -5px #FF99BB;
+        }
+
+        /* Блок трёх форм */
+        .verb-forms {
+            display: flex;
+            flex-direction: column;
+            gap: 0.9rem;
+            margin-bottom: 1rem;
+        }
+
+        .form-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: baseline;
+            flex-wrap: wrap;
+            background: #FFF9FB;
+            padding: 0.7rem 1rem;
+            border-radius: 2rem;
+            border-left: 6px solid #FF80AB;
+            font-size: 1.05rem;
+        }
+
+        .form-label {
+            font-weight: 700;
+            color: #B83B5E;
+            background: #FFE4ED;
+            padding: 0.2rem 1rem;
+            border-radius: 40px;
+            font-size: 0.8rem;
+            letter-spacing: 0.3px;
+        }
+
+        .form-value {
+            font-weight: 600;
+            color: #2D1B2E;
+            font-size: 1.2rem;
+            word-break: break-word;
+            text-align: right;
+            font-family: monospace, 'Courier New', monospace;
+            background: #FFF2F7;
+            padding: 0.1rem 0.6rem;
+            border-radius: 30px;
+        }
+
+        /* Перевод (по умолчанию скрыт) */
+        .translation {
+            margin-top: 1.2rem;
+            padding: 0.9rem;
+            background: linear-gradient(105deg, #FFEFF5, #FFFAFD);
+            border-radius: 1.8rem;
+            font-weight: 600;
+            font-size: 1.15rem;
+            color: #A13252;
+            text-align: center;
+            transition: all 0.2s;
+            border: 1px solid #FFB0C3;
+            box-shadow: 0 5px 12px #FFB6C180;
+            backdrop-filter: blur(2px);
+        }
+
+        .hidden {
+            display: none;
+        }
+
+        /* Прогресс и подсказка */
+        .progress-info {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: rgba(255, 218, 233, 0.6);
+            padding: 0.45rem 1rem;
+            border-radius: 100px;
+            margin: 0.2rem 0 1rem;
+            backdrop-filter: blur(5px);
+        }
+
+        .counter {
+            font-weight: 800;
+            background: #FFA6C9;
+            padding: 0.3rem 1rem;
+            border-radius: 50px;
+            color: white;
+            font-size: 0.85rem;
+            text-shadow: 0 1px 0 #CC6688;
+            box-shadow: inset 0 1px 0 rgba(255,255,255,0.3);
+        }
+
+        .tap-hint {
+            font-size: 0.7rem;
+            font-weight: 500;
+            color: #B13E66;
+            background: #FFE2EDC9;
+            padding: 0.2rem 0.8rem;
+            border-radius: 30px;
+        }
+
+        /* Кнопки навигации в розовых тонах */
+        .nav-buttons {
+            display: flex;
+            justify-content: space-between;
+            gap: 1rem;
+            margin-top: 0.8rem;
+        }
+
+        button {
+            background: #FFF0F5;
+            border: none;
+            padding: 0.9rem 1.2rem;
+            font-size: 1.1rem;
+            font-weight: 700;
+            border-radius: 3rem;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+            cursor: pointer;
+            width: 48%;
+            transition: all 0.2s;
+            font-family: inherit;
+            color: #B83B5E;
+            box-shadow: 0 5px 12px rgba(255, 105, 180, 0.25);
+            border: 1px solid #FFCADB;
+            backdrop-filter: blur(4px);
+        }
+
+        button:active {
+            transform: translateY(2px);
+            box-shadow: 0 2px 6px #FF90B5;
+        }
+
+        button:disabled {
+            opacity: 0.5;
+            transform: none;
+            cursor: not-allowed;
+            background: #FFD9E6;
+            color: #AD6A85;
+            box-shadow: none;
+        }
+
+        .prev-btn {
+            background: linear-gradient(115deg, #FFF0F5, #FFE0EC);
+        }
+
+        .next-btn {
+            background: linear-gradient(115deg, #FFE4EF, #FFFFFF);
+            box-shadow: 0 6px 14px #FF99C0;
+        }
+
+        .key-hint {
+            text-align: center;
+            font-size: 0.7rem;
+            margin-top: 1rem;
+            color: #C95C86;
+            background: #FFEAF2B3;
+            width: fit-content;
+            margin-left: auto;
+            margin-right: auto;
+            padding: 0.2rem 1rem;
+            border-radius: 30px;
+        }
+
+        footer {
+            font-size: 0.7rem;
+            text-align: center;
+            margin-top: 1.4rem;
+            color: #D96C92;
+            font-weight: 500;
+        }
+
+        @media (max-width: 550px) {
+            .app-container {
+                padding: 1rem 0.9rem 1.5rem;
+            }
+            .card {
+                padding: 1.3rem 0.9rem;
+            }
+            .form-row {
+                font-size: 0.9rem;
+                padding: 0.5rem 0.7rem;
+            }
+            .form-value {
+                font-size: 1rem;
+            }
+            button {
+                padding: 0.7rem 0.7rem;
+                font-size: 0.95rem;
+            }
+            .translation {
+                font-size: 0.95rem;
+            }
+            h1 {
+                font-size: 1.6rem;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<div class="app-container">
+    <h1>🌸 English Irregular Verbs</h1>
+    <div style="text-align: center;">
+        <span class="sub">все три формы + перевод по клику</span>
+    </div>
+
+    <!-- флеш-карточка -->
+    <div class="card" id="flashcard">
+        <div class="verb-forms">
+            <div class="form-row">
+                <span class="form-label">📖 INFINITIVE</span>
+                <span class="form-value" id="infinitiveValue">—</span>
+            </div>
+            <div class="form-row">
+                <span class="form-label">⏳ PAST SIMPLE</span>
+                <span class="form-value" id="pastSimpleValue">—</span>
+            </div>
+            <div class="form-row">
+                <span class="form-label">🔄 PAST PARTICIPLE</span>
+                <span class="form-value" id="pastParticipleValue">—</span>
+            </div>
+        </div>
+        <!-- блок перевода (по умолчанию невидим) -->
+        <div id="translationBlock" class="translation hidden">
+            <span id="translationText"></span>
+        </div>
+    </div>
+
+    <!-- прогресс / индикатор -->
+    <div class="progress-info">
+        <div class="tap-hint">💖 нажми на карточку → перевод</div>
+        <div class="counter" id="cardCounter">0 / 0</div>
+    </div>
+
+    <!-- кнопки управления -->
+    <div class="nav-buttons">
+        <button class="prev-btn" id="prevBtn">◀  НАЗАД</button>
+        <button class="next-btn" id="nextBtn">ДАЛЬШЕ  ▶</button>
+    </div>
+    <div class="key-hint">
+        ⌨️ стрелки влево / вправо для переключения
+    </div>
+    <footer>
+        ✨ коллекция всех основных неправильных глаголов ✨
+    </footer>
+</div>
+
+<script>
+    // --------------------------------------------------------------
+    // ПОЛНАЯ БАЗА НЕПРАВИЛЬНЫХ ГЛАГОЛОВ (более 60 — максимально полная для изучения)
+    // --------------------------------------------------------------
+    const verbsDatabase = [
+        { base: "arise", past: "arose", pp: "arisen", translation: "возникать / подниматься" },
+        { base: "awake", past: "awoke", pp: "awoken", translation: "просыпаться / будить" },
+        { base: "be", past: "was/were", pp: "been", translation: "быть / находиться" },
+        { base: "bear", past: "bore", pp: "borne", translation: "нести / рожать" },
+        { base: "beat", past: "beat", pp: "beaten", translation: "бить / побеждать" },
+        { base: "become", past: "became", pp: "become", translation: "становиться" },
+        { base: "begin", past: "began", pp: "begun", translation: "начинать" },
+        { base: "bend", past: "bent", pp: "bent", translation: "гнуть / наклонять" },
+        { base: "bet", past: "bet", pp: "bet", translation: "держать пари" },
+        { base: "bind", past: "bound", pp: "bound", translation: "связывать" },
+        { base: "bite", past: "bit", pp: "bitten", translation: "кусать" },
+        { base: "bleed", past: "bled", pp: "bled", translation: "кровоточить" },
+        { base: "blow", past: "blew", pp: "blown", translation: "дуть" },
+        { base: "break", past: "broke", pp: "broken", translation: "ломать" },
+        { base: "breed", past: "bred", pp: "bred", translation: "разводить / воспитывать" },
+        { base: "bring", past: "brought", pp: "brought", translation: "приносить" },
+        { base: "build", past: "built", pp: "built", translation: "строить" },
+        { base: "burn", past: "burnt/burned", pp: "burnt/burned", translation: "гореть / жечь" },
+        { base: "burst", past: "burst", pp: "burst", translation: "лопаться / взрываться" },
+        { base: "buy", past: "bought", pp: "bought", translation: "покупать" },
+        { base: "cast", past: "cast", pp: "cast", translation: "бросать / кидать" },
+        { base: "catch", past: "caught", pp: "caught", translation: "ловить" },
+        { base: "choose", past: "chose", pp: "chosen", translation: "выбирать" },
+        { base: "cling", past: "clung", pp: "clung", translation: "цепляться / льнуть" },
+        { base: "come", past: "came", pp: "come", translation: "приходить" },
+        { base: "cost", past: "cost", pp: "cost", translation: "стоить" },
+        { base: "creep", past: "crept", pp: "crept", translation: "ползать / красться" },
+        { base: "cut", past: "cut", pp: "cut", translation: "резать" },
+        { base: "deal", past: "dealt", pp: "dealt", translation: "иметь дело / торговать" },
+        { base: "dig", past: "dug", pp: "dug", translation: "копать" },
+        { base: "do", past: "did", pp: "done", translation: "делать" },
+        { base: "draw", past: "drew", pp: "drawn", translation: "рисовать / тащить" },
+        { base: "dream", past: "dreamt/dreamed", pp: "dreamt/dreamed", translation: "мечтать / видеть сон" },
+        { base: "drink", past: "drank", pp: "drunk", translation: "пить" },
+        { base: "drive", past: "drove", pp: "driven", translation: "водить / гнать" },
+        { base: "eat", past: "ate", pp: "eaten", translation: "кушать" },
+        { base: "fall", past: "fell", pp: "fallen", translation: "падать" },
+        { base: "feed", past: "fed", pp: "fed", translation: "кормить" },
+        { base: "feel", past: "felt", pp: "felt", translation: "чувствовать" },
+        { base: "fight", past: "fought", pp: "fought", translation: "сражаться" },
+        { base: "find", past: "found", pp: "found", translation: "находить" },
+        { base: "flee", past: "fled", pp: "fled", translation: "убегать / избегать" },
+        { base: "fly", past: "flew", pp: "flown", translation: "летать" },
+        { base: "forbid", past: "forbade", pp: "forbidden", translation: "запрещать" },
+        { base: "forget", past: "forgot", pp: "forgotten", translation: "забывать" },
+        { base: "forgive", past: "forgave", pp: "forgiven", translation: "прощать" },
+        { base: "freeze", past: "froze", pp: "frozen", translation: "замерзать" },
+        { base: "get", past: "got", pp: "got/gotten", translation: "получать" },
+        { base: "give", past: "gave", pp: "given", translation: "давать" },
+        { base: "go", past: "went", pp: "gone", translation: "идти / ехать" },
+        { base: "grind", past: "ground", pp: "ground", translation: "молоть / точить" },
+        { base: "grow", past: "grew", pp: "grown", translation: "расти" },
+        { base: "hang", past: "hung", pp: "hung", translation: "вешать / висеть" },
+        { base: "have", past: "had", pp: "had", translation: "иметь" },
+        { base: "hear", past: "heard", pp: "heard", translation: "слышать" },
+        { base: "hide", past: "hid", pp: "hidden", translation: "прятать" },
+        { base: "hit", past: "hit", pp: "hit", translation: "ударять" },
+        { base: "hold", past: "held", pp: "held", translation: "держать" },
+        { base: "hurt", past: "hurt", pp: "hurt", translation: "причинять боль" },
+        { base: "keep", past: "kept", pp: "kept", translation: "хранить / продолжать" },
+        { base: "kneel", past: "knelt", pp: "knelt", translation: "становиться на колени" },
+        { base: "know", past: "knew", pp: "known", translation: "знать" },
+        { base: "lay", past: "laid", pp: "laid", translation: "класть / положить" },
+        { base: "lead", past: "led", pp: "led", translation: "вести" },
+        { base: "lean", past: "leant/leaned", pp: "leant/leaned", translation: "наклоняться" },
+        { base: "leap", past: "leapt/leaped", pp: "leapt/leaped", translation: "прыгать" },
+        { base: "learn", past: "learnt/learned", pp: "learnt/learned", translation: "учить / узнавать" },
+        { base: "leave", past: "left", pp: "left", translation: "покидать" },
+        { base: "lend", past: "lent", pp: "lent", translation: "одалживать" },
+        { base: "let", past: "let", pp: "let", translation: "позволять" },
+        { base: "lie", past: "lay", pp: "lain", translation: "лежать" },
+        { base: "light", past: "lit/lighted", pp: "lit/lighted", translation: "зажигать" },
+        { base: "lose", past: "lost", pp: "lost", translation: "терять" },
+        { base: "make", past: "made", pp: "made", translation: "делать" },
+        { base: "mean", past: "meant", pp: "meant", translation: "значить / подразумевать" },
+        { base: "meet", past: "met", pp: "met", translation: "встречать" },
+        { base: "mistake", past: "mistook", pp: "mistaken", translation: "ошибаться" },
+        { base: "pay", past: "paid", pp: "paid", translation: "платить" },
+        { base: "prove", past: "proved", pp: "proved/proven", translation: "доказывать" },
+        { base: "put", past: "put", pp: "put", translation: "класть" },
+        { base: "quit", past: "quit", pp: "quit", translation: "покидать / бросать" },
+        { base: "read", past: "read", pp: "read", translation: "читать" },
+        { base: "ride", past: "rode", pp: "ridden", translation: "ездить верхом" },
+        { base: "ring", past: "rang", pp: "rung", translation: "звонить" },
+        { base: "rise", past: "rose", pp: "risen", translation: "подниматься" },
+        { base: "run", past: "ran", pp: "run", translation: "бежать" },
+        { base: "say", past: "said", pp: "said", translation: "сказать" },
+        { base: "see", past: "saw", pp: "seen", translation: "видеть" },
+        { base: "seek", past: "sought", pp: "sought", translation: "искать" },
+        { base: "sell", past: "sold", pp: "sold", translation: "продавать" },
+        { base: "send", past: "sent", pp: "sent", translation: "отправлять" },
+        { base: "set", past: "set", pp: "set", translation: "устанавливать" },
+        { base: "shake", past: "shook", pp: "shaken", translation: "трясти" },
+        { base: "shine", past: "shone", pp: "shone", translation: "светить" },
+        { base: "shoot", past: "shot", pp: "shot", translation: "стрелять" },
+        { base: "show", past: "showed", pp: "shown", translation: "показывать" },
+        { base: "shrink", past: "shrank", pp: "shrunk", translation: "сжиматься" },
+        { base: "shut", past: "shut", pp: "shut", translation: "закрывать" },
+        { base: "sing", past: "sang", pp: "sung", translation: "петь" },
+        { base: "sink", past: "sank", pp: "sunk", translation: "тонуть" },
+        { base: "sit", past: "sat", pp: "sat", translation: "сидеть" },
+        { base: "sleep", past: "slept", pp: "slept", translation: "спать" },
+        { base: "slide", past: "slid", pp: "slid", translation: "скользить" },
+        { base: "speak", past: "spoke", pp: "spoken", translation: "говорить" },
+        { base: "spend", past: "spent", pp: "spent", translation: "тратить" },
+        { base: "spread", past: "spread", pp: "spread", translation: "распространять" },
+        { base: "stand", past: "stood", pp: "stood", translation: "стоять" },
+        { base: "steal", past: "stole", pp: "stolen", translation: "воровать" },
+        { base: "stick", past: "stuck", pp: "stuck", translation: "приклеивать / застревать" },
+        { base: "sting", past: "stung", pp: "stung", translation: "жалить" },
+        { base: "strike", past: "struck", pp: "struck", translation: "ударять / бастовать" },
+        { base: "swear", past: "swore", pp: "sworn", translation: "клясться / ругаться" },
+        { base: "sweep", past: "swept", pp: "swept", translation: "мести" },
+        { base: "swim", past: "swam", pp: "swum", translation: "плавать" },
+        { base: "take", past: "took", pp: "taken", translation: "брать" },
+        { base: "teach", past: "taught", pp: "taught", translation: "учить (преподавать)" },
+        { base: "tear", past: "tore", pp: "torn", translation: "рвать" },
+        { base: "tell", past: "told", pp: "told", translation: "рассказывать" },
+        { base: "think", past: "thought", pp: "thought", translation: "думать" },
+        { base: "throw", past: "threw", pp: "thrown", translation: "бросать" },
+        { base: "understand", past: "understood", pp: "understood", translation: "понимать" },
+        { base: "wake", past: "woke", pp: "woken", translation: "просыпаться" },
+        { base: "wear", past: "wore", pp: "worn", translation: "носить (одежду)" },
+        { base: "win", past: "won", pp: "won", translation: "побеждать" },
+        { base: "write", past: "wrote", pp: "written", translation: "писать" }
+    ];
+
+    const totalCards = verbsDatabase.length;
+    let currentCardIdx = 0;
+
+    // DOM элементы
+    const infinitiveSpan = document.getElementById('infinitiveValue');
+    const pastSimpleSpan = document.getElementById('pastSimpleValue');
+    const pastParticipleSpan = document.getElementById('pastParticipleValue');
+    const translationBlock = document.getElementById('translationBlock');
+    const translationTextSpan = document.getElementById('translationText');
+    const prevButton = document.getElementById('prevBtn');
+    const nextButton = document.getElementById('nextBtn');
+    const counterSpan = document.getElementById('cardCounter');
+    const flashcard = document.getElementById('flashcard');
+
+    // функция обновления UI карточки
+    function updateCard() {
+        const verb = verbsDatabase[currentCardIdx];
+        infinitiveSpan.textContent = verb.base;
+        pastSimpleSpan.textContent = verb.past;
+        pastParticipleSpan.textContent = verb.pp;
+        translationTextSpan.textContent = `🌸 ${verb.translation} 🌸`;
+        
+        // после смены карточки ЗАКРЫВАЕМ перевод (он появляется только по клику)
+        translationBlock.classList.add('hidden');
+        
+        // обновляем счетчик
+        counterSpan.textContent = `${currentCardIdx + 1} / ${totalCards}`;
+        
+        // управление состоянием кнопок навигации
+        prevButton.disabled = (currentCardIdx === 0);
+        nextButton.disabled = (currentCardIdx === totalCards - 1);
+    }
+
+    // переключение назад
+    function goPrevious() {
+        if (currentCardIdx > 0) {
+            currentCardIdx--;
+            updateCard();
+        }
+    }
+    
+    // переключение вперед
+    function goNext() {
+        if (currentCardIdx < totalCards - 1) {
+            currentCardIdx++;
+            updateCard();
+        }
+    }
+    
+    // Показать / скрыть перевод при клике на карточку
+    function toggleTranslation() {
+        translationBlock.classList.toggle('hidden');
+    }
+    
+    // клавиатурная навигация
+    function onKeyDown(e) {
+        if (e.key === 'ArrowLeft') {
+            e.preventDefault();
+            goPrevious();
+        } else if (e.key === 'ArrowRight') {
+            e.preventDefault();
+            goNext();
+        } else if (e.key === ' ' || e.key === 'Space' || e.key === 'Enter') {
+            // Чтобы не мешать при фокусе на кнопках, но в основном удобно: клик по карточке вызовет перевод.
+            // Добавим для удобства: если фокус не на кнопках, то открываем перевод.
+            const active = document.activeElement;
+            if (active !== prevButton && active !== nextButton && active !== flashcard) {
+                e.preventDefault();
+                toggleTranslation();
+            } else if (active === flashcard) {
+                e.preventDefault();
+                toggleTranslation();
+            }
+        }
+    }
+    
+    // Инициализация приложения
+    function init() {
+        updateCard();
+        
+        // обработчики
+        flashcard.addEventListener('click', toggleTranslation);
+        prevButton.addEventListener('click', goPrevious);
+        nextButton.addEventListener('click', goNext);
+        window.addEventListener('keydown', onKeyDown);
+        
+        // Делаем карточку фокусируемой для лучшей доступности (tabindex)
+        flashcard.setAttribute('tabindex', '0');
+        flashcard.style.outline = 'none';
+        flashcard.addEventListener('focus', () => {
+            flashcard.style.boxShadow = '0 0 0 3px #FF99CC, 0 20px 30px -12px #FF99BB';
+        });
+        flashcard.addEventListener('blur', () => {
+            flashcard.style.boxShadow = '0 20px 30px -12px rgba(219, 112, 147, 0.4), inset 0 1px 1px white';
+        });
+    }
+    
+    document.addEventListener('DOMContentLoaded', init);
+</script>
+</body>
+</html>
